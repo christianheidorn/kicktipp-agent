@@ -21,6 +21,7 @@ import {
 import { escapeCssValue } from './helpers/escape-css-value.js';
 import { throughCache, type CacheOptions } from './cache/cached-fetch.js';
 import { assertWritable } from './read-only.js';
+import { isValidMatchday } from './matchday.js';
 import {
   displayTimeZone,
   formatKickoffTime,
@@ -76,9 +77,21 @@ function spieltagIndexFromPage($: cheerio.CheerioAPI): number | undefined {
     .match(/(?:Spieltag|Matchday)\s+(\d{1,2})\b/i)?.[1];
   for (const raw of [hidden, selected, titled]) {
     const n = Number(raw);
-    if (Number.isInteger(n) && n >= 1 && n <= 34) return n;
+    if (isValidMatchday(n)) return n;
   }
   return undefined;
+}
+
+/**
+ * The matchday a page actually shows, read from the highlighted entry of the
+ * matchday navigation. Kicktipp answers a spieltagIndex past the end of the
+ * season with the current matchday instead of an error, so this is how a
+ * caller tells "matchday 40" apart from "matchday 32 served for 40".
+ */
+function servedMatchday($: cheerio.CheerioAPI): number | undefined {
+  const href = $('.active-true > a[href*="spieltagIndex="]').first().attr('href') ?? '';
+  const n = Number(href.match(/[?&]spieltagIndex=(\d+)/)?.[1]);
+  return isValidMatchday(n) ? n : undefined;
 }
 
 /**
@@ -346,6 +359,10 @@ export async function fetchSchedule(page: Page, community: string, matchday?: nu
   const $ = await loadPage(page, getScheduleUrl(community, matchday));
   const content = $('#kicktipp-content');
   const title = content.find('div.pagetitle').text().trim();
+  // Past the end of the season Kicktipp serves the current matchday; report
+  // that as empty so it is never mistaken for (or cached as) the requested one.
+  const served = servedMatchday($);
+  if (matchday !== undefined && served !== undefined && served !== matchday) return { title, matches: [] };
   const table = content.find('table#spiele');
   if (!table.length) return { title, matches: [] };
   const tbody = table.find('tbody');

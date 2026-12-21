@@ -1,5 +1,6 @@
 import { Command } from 'commander';
 import { runTui } from '../tui/app/launch.js';
+import { isValidMatchday } from '../matchday.js';
 
 /**
  * `kicktipp tui` — the full-screen dashboard. Every read, analytic and
@@ -12,10 +13,10 @@ export function registerTuiCommand(program: Command): void {
     .alias('ui')
     .description('Open the full-screen dashboard for everything the CLI can do')
     .option('--demo', 'Explore the interface with realistic sample data (no login needed)')
-    .option('--matchday <n>', 'Start on a specific matchday (1-34)')
+    .option('--matchday <n>', 'Start on a specific matchday')
     .action(async (opts: { demo?: boolean; matchday?: string }) => {
       const parsed = opts.matchday ? Number.parseInt(opts.matchday, 10) : NaN;
-      const matchday = Number.isInteger(parsed) && parsed >= 1 && parsed <= 34 ? parsed : null;
+      const matchday = isValidMatchday(parsed) ? parsed : null;
       await runTui({ demo: Boolean(opts.demo), matchday });
     });
 }

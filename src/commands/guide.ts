@@ -5,9 +5,9 @@ export function getGuideText(): string {
   return `# kicktipp CLI — Agent Guide
 
 kicktipp is a CLI for kicktipp.com, a football prediction game.
-Players bet on match scores each matchday (1-34 per season). Points are
-awarded based on accuracy. Bonus questions (e.g. "Who will win the league?")
-are answered once before the season starts.
+Players bet on match scores each matchday (34 in a Bundesliga season, more
+in other leagues). Points are awarded based on accuracy. Bonus questions
+(e.g. "Who will win the league?") are answered once before the season starts.
 
 ## Prerequisites
 
@@ -108,7 +108,7 @@ Exit code 0 on success, 1 on error.
 
 - Each command launches a headless browser, so expect ~2-5 seconds startup.
 - Session cookies are cached; re-login happens automatically if expired.
-- The --matchday option accepts 1-34 (one Bundesliga season).
+- The --matchday option accepts any matchday of the pool's season (34 for Bundesliga, more for other leagues).
 - Bet format is always H:G (home goals colon away goals).
 - Fixture format is always "Home vs Away=H:G" (with " vs " separator).
 - Bonus format is always "Question text=Answer" (last = sign splits them).

@@ -112,7 +112,12 @@ describe('parseMultipliers', () => {
   });
 
   it('ignores a matchday outside the season', () => {
-    expect(parseMultipliers(text('Spieltag 99 zählt doppelt.'))).toEqual({});
+    expect(parseMultipliers(text('Spieltag 0 zählt doppelt.'))).toEqual({});
+    expect(parseMultipliers(text('Spieltag 100 zählt doppelt.'))).toEqual({});
+  });
+
+  it('takes a matchday beyond a Bundesliga season', () => {
+    expect(parseMultipliers(text('Spieltag 52 zählt doppelt.'))).toEqual({ 52: 2 });
   });
 
   it('stays empty when nothing says so', () => {

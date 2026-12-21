@@ -10,8 +10,8 @@ export const de = {
   },
   opt: {
     json: 'Rohdaten als JSON ausgeben',
-    matchday: 'Spieltag (1-34)',
-    matchdayCurrent: 'Spieltag (1-34). Weglassen für den aktuellen.',
+    matchday: 'Spieltag',
+    matchdayCurrent: 'Spieltag. Weglassen für den aktuellen.',
     matchdayOnly: 'Nur dieser Spieltag',
     matchdayIcs: 'Spieltag für --ics',
     bonusLeaderboard: 'Bonusfragen statt Spiele anzeigen',

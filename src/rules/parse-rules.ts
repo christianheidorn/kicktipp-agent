@@ -1,5 +1,6 @@
 import type { RulesSection } from '../core.js';
 import { DEFAULT_RULES, type ResolvedRules, type ScoringRules } from './scoring.js';
+import { isValidMatchday } from '../matchday.js';
 
 /**
  * Row labels Kicktipp uses for the three scoring tiers, in German and
@@ -108,8 +109,8 @@ export function parseScoringRules(sections: RulesSection[]): ResolvedRules | nul
 export function parseMultipliers(sections: RulesSection[]): Record<number, number> {
   const multipliers: Record<number, number> = {};
   const patterns = [
-    /spieltag\s*(\d{1,2})[^.]{0,40}?(doppelt|zweifach|dreifach|x\s*([\d.]+)|(\d+)\s*[-–]?\s*fach)/gi,
-    /matchday\s*(\d{1,2})[^.]{0,40}?(double|triple|x\s*([\d.]+)|counts?\s+(\d+)\s*times)/gi,
+    /spieltag\s*(\d{1,2})\b[^.]{0,40}?(doppelt|zweifach|dreifach|x\s*([\d.]+)|(\d+)\s*[-–]?\s*fach)/gi,
+    /matchday\s*(\d{1,2})\b[^.]{0,40}?(double|triple|x\s*([\d.]+)|counts?\s+(\d+)\s*times)/gi,
   ];
 
   const text = sections
@@ -119,7 +120,7 @@ export function parseMultipliers(sections: RulesSection[]): Record<number, numbe
   for (const pattern of patterns) {
     for (const match of text.matchAll(pattern)) {
       const matchday = Number(match[1]);
-      if (!Number.isInteger(matchday) || matchday < 1 || matchday > 34) continue;
+      if (!isValidMatchday(matchday)) continue;
       const word = match[2].toLowerCase();
       let factor: number | null = null;
       if (/doppelt|zweifach|double/.test(word)) factor = 2;

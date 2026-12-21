@@ -8,8 +8,8 @@ export const en = {
   },
   opt: {
     json: 'Output raw JSON',
-    matchday: 'Matchday number (1-34)',
-    matchdayCurrent: 'Matchday number (1-34). Omit for the current one.',
+    matchday: 'Matchday number',
+    matchdayCurrent: 'Matchday number. Omit for the current one.',
     matchdayOnly: 'Only this matchday',
     matchdayIcs: 'Matchday for --ics',
     bonusLeaderboard: 'Show bonus questions instead of matches',

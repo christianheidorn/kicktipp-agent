@@ -6,6 +6,7 @@
  * footer with key hints and a transient toast. Screens and overlays supply
  * the inner content; everything about *where* it goes lives here.
  */
+import { MAX_MATCHDAY } from '../../matchday.js';
 import {
   CSI,
   clearScreen,
@@ -365,7 +366,7 @@ export class App implements AppApi {
 
   private async stepMatchday(delta: number): Promise<void> {
     const base = this.matchday ?? currentGuess();
-    const next = Math.min(34, Math.max(1, base + delta));
+    const next = Math.min(MAX_MATCHDAY, Math.max(1, base + delta));
     await this.setMatchday(next);
   }
 
