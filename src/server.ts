@@ -10,6 +10,7 @@ import { saveCommunity, savePlayer, loadCommunity, loadPlayer, hasUsableAuth, is
 import { VERSION } from './version.js';
 import { resolveLanguage, setLanguage } from './i18n/index.js';
 import { resolveBaseUrl, setUrlBase } from './url.js';
+import { MAX_MATCHDAY } from './matchday.js';
 import { ensureSetupListener } from './setup/listener.js';
 import { CacheStore } from './cache/store.js';
 import { loadSeason } from './analytics/season.js';
@@ -226,7 +227,7 @@ server.registerTool(
   'get_bets',
   {
     description: 'Get all matches and your current bets for a matchday. Shows team names (use these exact names for place_bets), your placed bets, and odds.',
-    inputSchema: { matchday: z.number().int().min(1).max(34).optional().describe('Matchday number (1-34). Omit for current matchday.') },
+    inputSchema: { matchday: z.number().int().min(1).max(MAX_MATCHDAY).optional().describe('Matchday number. Omit for current matchday.') },
     outputSchema: OUTPUT_SCHEMA,
   },
   async ({ matchday }) => withFreshSession(async () => {
@@ -241,7 +242,7 @@ server.registerTool(
   'get_schedule',
   {
     description: 'Get the match schedule with results for a matchday.',
-    inputSchema: { matchday: z.number().int().min(1).max(34).optional().describe('Matchday number (1-34). Omit for current matchday.') },
+    inputSchema: { matchday: z.number().int().min(1).max(MAX_MATCHDAY).optional().describe('Matchday number. Omit for current matchday.') },
     outputSchema: OUTPUT_SCHEMA,
   },
   async ({ matchday }) => withFreshSession(async () => {
@@ -257,7 +258,7 @@ server.registerTool(
   {
     description: 'Get player rankings for a matchday. Includes matches/results and ranking table with points.',
     inputSchema: {
-    matchday: z.number().int().min(1).max(34).optional().describe('Matchday number (1-34). Omit for current matchday.'),
+    matchday: z.number().int().min(1).max(MAX_MATCHDAY).optional().describe('Matchday number. Omit for current matchday.'),
     bonus: z.boolean().optional().describe('Show bonus question rankings instead of match rankings.'),
   },
     outputSchema: OUTPUT_SCHEMA,
@@ -488,7 +489,7 @@ server.registerTool(
       }))
       .optional()
       .describe('Hypothetical results. Omit for the full open-ended range.'),
-    matchday: z.number().int().min(1).max(34).optional().describe('Matchday (1-34). Omit for the current one.'),
+    matchday: z.number().int().min(1).max(MAX_MATCHDAY).optional().describe('Matchday. Omit for the current one.'),
     target_rank: z.number().int().min(1).optional().describe('Search for combinations reaching this rank instead of projecting.'),
     player: z.string().optional().describe('Player for target_rank (default: the configured player).'),
   },
@@ -519,7 +520,7 @@ server.registerTool(
   {
     description: 'Show what this agent has actually submitted to Kicktipp, with timestamps and which entry point did it. Use this to answer "what have you placed?" from the record rather than from memory. Records marked dry-run or intent never reached Kicktipp.',
     inputSchema: {
-    matchday: z.number().int().min(1).max(34).optional().describe('Only this matchday.'),
+    matchday: z.number().int().min(1).max(MAX_MATCHDAY).optional().describe('Only this matchday.'),
     include_all: z.boolean().optional().describe('Include dry runs, intents and failures (default: submitted only).'),
   },
     outputSchema: OUTPUT_SCHEMA,
@@ -539,7 +540,7 @@ server.registerTool(
   {
     description: "Show how long is left before kickoff and which matches still need a bet. Use this whenever the user asks what is still open, or before suggesting bets, so you can tell them how urgent it is. Kickoff instants are parsed from Kicktipp's HTML (Central Time on .com, Berlin on .de) and shown in the time_zone field, which is this machine unless KICKTIPP_TZ is set.",
     inputSchema: {
-    matchday: z.number().int().min(1).max(34).optional().describe('Matchday number (1-34). Omit for the current one.'),
+    matchday: z.number().int().min(1).max(MAX_MATCHDAY).optional().describe('Matchday number. Omit for the current one.'),
     warn_hours: z.number().positive().optional().describe('Urgency window in hours (default 6).'),
   },
     outputSchema: OUTPUT_SCHEMA,
@@ -577,7 +578,7 @@ server.registerTool(
       "ADMIN ONLY: read another member's bets for a matchday through Tipps nachtragen. Requires Spielleiter rights.",
     inputSchema: {
       member: z.string().describe('Member name or tipperId, as listed by list_members.'),
-      matchday: z.number().int().min(1).max(34).optional().describe('Matchday (1-34). Omit for the current one.'),
+      matchday: z.number().int().min(1).max(MAX_MATCHDAY).optional().describe('Matchday. Omit for the current one.'),
     },
     outputSchema: OUTPUT_SCHEMA,
   },
@@ -628,10 +629,10 @@ server.registerTool(
 server.registerTool(
   'sync_history',
   {
-    description: 'Update the local season cache so get_stats has data to work with. Stops at the current matchday, skips finished and still-upcoming ones, and paces requests politely. The first run backfills holes; later runs usually cost one matchday. Pass to=34 to walk the rest of the season.',
+    description: 'Update the local season cache so get_stats has data to work with. Stops at the current matchday, skips finished and still-upcoming ones, and paces requests politely. The first run backfills holes; later runs usually cost one matchday. Pass a higher `to` to walk further ahead.',
     inputSchema: {
-    from: z.number().int().min(1).max(34).optional().describe('First matchday (default 1).'),
-    to: z.number().int().min(1).max(34).optional().describe('Last matchday (default: Kicktipp current matchday, not 34).'),
+    from: z.number().int().min(1).max(MAX_MATCHDAY).optional().describe('First matchday (default 1).'),
+    to: z.number().int().min(1).max(MAX_MATCHDAY).optional().describe('Last matchday (default: Kicktipp current matchday).'),
   },
     outputSchema: OUTPUT_SCHEMA,
   },
@@ -649,7 +650,7 @@ server.registerTool(
     description: "Compare the user with another player for one matchday: the points gap, how much each remaining match can still swing it, and what has to happen to overtake them. Check the 'mode' field before answering - 'exact' means both bet sets are known, 'bounds' means the rival's bets are still hidden and the figures are best/worst limits, not predictions. Also report rules.source, since the point values may be assumed defaults rather than this community's real ones.",
     inputSchema: {
     rival: z.string().describe('Player to compare against, as named by get_players.'),
-    matchday: z.number().int().min(1).max(34).optional().describe('Matchday number (1-34). Omit for the current one.'),
+    matchday: z.number().int().min(1).max(MAX_MATCHDAY).optional().describe('Matchday number. Omit for the current one.'),
   },
     outputSchema: OUTPUT_SCHEMA,
   },
@@ -693,7 +694,7 @@ server.registerTool(
       }))
       .optional()
       .describe('Picks the user has fixed; the strategy fills in the rest and leaves these alone.'),
-    matchday: z.number().int().min(1).max(34).optional().describe('Matchday number (1-34). Omit for the current one.'),
+    matchday: z.number().int().min(1).max(MAX_MATCHDAY).optional().describe('Matchday number. Omit for the current one.'),
   },
     outputSchema: OUTPUT_SCHEMA,
   },
@@ -731,7 +732,7 @@ if (!readOnly) {
           .string()
           .describe("The member's exact name, repeated as a deliberate confirmation of who is being acted for."),
         bets: z.array(z.string()).min(1).describe('Bets as "Home vs Away=H:G".'),
-        matchday: z.number().int().min(1).max(34).optional().describe('Matchday (1-34). Omit for the current one.'),
+        matchday: z.number().int().min(1).max(MAX_MATCHDAY).optional().describe('Matchday. Omit for the current one.'),
         dry_run: z.boolean().optional().describe('Validate and report without submitting.'),
       },
       outputSchema: OUTPUT_SCHEMA,
@@ -770,7 +771,7 @@ if (!readOnly) {
     description: 'Place match bets by fixture name. DESTRUCTIVE: submits real bets. Use dry_run=true to preview without submitting. Get exact team names from get_bets first. Format each bet as "Home vs Away=H:G" where H and G are goal counts.',
     inputSchema: {
       bets: z.array(z.string()).min(1).describe('Bets in format "Home vs Away=H:G", e.g. ["FC Bayern München vs Borussia Dortmund=2:1"]'),
-      matchday: z.number().int().min(1).max(34).optional().describe('Matchday number (1-34). Omit for current matchday.'),
+      matchday: z.number().int().min(1).max(MAX_MATCHDAY).optional().describe('Matchday number. Omit for current matchday.'),
       dry_run: z.boolean().optional().describe('If true, validate and return what would be placed without submitting.'),
     },
     outputSchema: OUTPUT_SCHEMA,

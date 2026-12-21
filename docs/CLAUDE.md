@@ -223,7 +223,7 @@ Tables:       /{community}/tabellen        Rules:       /{community}/spielregeln
 
 - Site: `https://www.kicktipp.com` by default; kicktipp.de is tried automatically when a page is missing (and the other way around). Override with `KICKTIPP_BASE_URL`.
 - TypeScript with ES2022 target, Node16 module resolution
-- Matchday range: 1-34 (Bundesliga season)
+- Matchday range: 1 to MAX_MATCHDAY (src/matchday.ts); the real season length depends on the pool (34 for Bundesliga)
 - Login form: `input[name="kennung"]`, `input[name="passwort"]`
 - Config shared at `~/.config/kicktipp-agent/config.ini`
 

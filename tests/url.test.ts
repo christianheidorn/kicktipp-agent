@@ -49,8 +49,17 @@ describe('getPredictUrl', () => {
     );
   });
 
+  it('accepts matchdays beyond a Bundesliga season', () => {
+    expect(getPredictUrl('mycomm', 35)).toBe(
+      'https://www.kicktipp.com/mycomm/predict?spieltagIndex=35',
+    );
+    expect(getPredictUrl('mycomm', 56)).toBe(
+      'https://www.kicktipp.com/mycomm/predict?spieltagIndex=56',
+    );
+  });
+
   it('throws on invalid matchday', () => {
-    expect(() => getPredictUrl('mycomm', 42)).toThrow(RangeError);
+    expect(() => getPredictUrl('mycomm', 100)).toThrow(RangeError);
     expect(() => getPredictUrl('mycomm', 0)).toThrow(RangeError);
     expect(() => getPredictUrl('mycomm', 1.5)).toThrow(RangeError);
   });

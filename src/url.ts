@@ -1,4 +1,5 @@
 import { en } from './i18n/en.js';
+import { MAX_MATCHDAY, isValidMatchday } from './matchday.js';
 
 // Kicktipp serves the same pages under a German and an English host, with
 // different path spellings per language. We build URLs for the configured
@@ -172,8 +173,8 @@ function buildUrl(
 }
 
 function assertMatchday(matchday: number): void {
-  if (!Number.isInteger(matchday) || matchday < 1 || matchday > 34) {
-    throw new RangeError(`The matchday '${matchday}' is not valid, use only 1 to 34!`);
+  if (!isValidMatchday(matchday)) {
+    throw new RangeError(`The matchday '${matchday}' is not valid, use only 1 to ${MAX_MATCHDAY}!`);
   }
 }
 

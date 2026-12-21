@@ -10,8 +10,8 @@ import {
   NotFoundError,
   type ScheduleMatch,
 } from '../core.js';
+import { MAX_MATCHDAY } from '../matchday.js';
 
-const MAX_MATCHDAY = 34;
 /** Small pause between requests so a backfill stays polite to Kicktipp. */
 const REQUEST_DELAY_MS = 500;
 

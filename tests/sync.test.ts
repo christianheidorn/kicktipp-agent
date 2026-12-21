@@ -170,4 +170,41 @@ describe('syncSeason', () => {
     expect(requested.every((n) => n <= 2)).toBe(true);
     expect(requested).not.toContain(3);
   });
+
+  it('walks past matchday 34 and stops where Kicktipp serves another matchday instead', async () => {
+    // Kicktipp answers a spieltagIndex past the end of the season with the
+    // current matchday; the highlighted navigation entry gives it away.
+    const scheduleFor = (served: number) =>
+      SCHEDULE_HTML.replace(
+        '<div id="kicktipp-content">',
+        `<div class="level0 active-true"><a href="/cape/schedule?spieltagIndex=${served}">${served}. Spieltag</a></div><div id="kicktipp-content">`,
+      );
+    const { fetchImpl, calls } = mockFetch((req) => {
+      if (req.url.includes('/rules')) return htmlPage('<div id="kicktipp-content"><div class="pagecontent"></div></div>');
+      if (req.url.includes('/schedule')) {
+        const requested = Number(new URL(req.url).searchParams.get('spieltagIndex'));
+        return htmlPage(scheduleFor(requested <= 36 ? requested : 30));
+      }
+      if (req.url.includes('/predict')) return htmlPage(BETS_HTML);
+      return htmlPage('<div id="kicktipp-content"></div>');
+    });
+    const page = new Page(new CookieJar(), fetchImpl);
+
+    const result = await syncSeason(page, 'cape', {
+      store,
+      from: 34,
+      to: 40,
+      currentMatchday: 30,
+      delayMs: 0,
+      now,
+    });
+
+    expect(result.fetched).toBe(3);
+    expect(store.read('schedule', 36)?.data.matches).toEqual(open);
+    expect(store.read('schedule', 37)?.data.matches ?? []).toEqual([]);
+    const scheduleRequests = calls
+      .filter((c) => c.url.includes('/schedule'))
+      .map((c) => Number(new URL(c.url).searchParams.get('spieltagIndex')));
+    expect(scheduleRequests).toEqual([34, 35, 36, 37]);
+  });
 });

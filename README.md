@@ -243,7 +243,7 @@ kicktipp bet --bonus "Who will win the league?=FC Bayern München"
 
 ### Options
 
-- `--matchday <n>` — Target a specific matchday (1-34)
+- `--matchday <n>` — Target a specific matchday
 - `--bonus` — Bonus question rankings (with `leaderboard`) or bonus bets (with `bet`)
 - `--view <value>` — Overview type (with `overview`)
 - `--home` / `--away` — Home/away filter (with `table`)
